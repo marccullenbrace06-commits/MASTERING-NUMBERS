@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MASTERING NUMBERS - Read It • Hear It • Say It</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --border-card: rgba(255, 255, 255, 0.2);
+            --primary-gradient: linear-gradient(135deg, #6366f1, #a855f7);
+            --secondary-color: #06b6d4;
+            --accent-gradient: linear-gradient(135deg, #f59e0b, #ef4444);
+            --correct-bg: #10b981;
+            --incorrect-bg: #ef4444;
+            --text-light: #f8fafc;
+            --font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background: radial-gradient(circle at 50% 20%, #1e1b4b 0%, #0f172a 80%);
+            font-family: var(--font-family);
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            color: var(--text-light);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* HEADER NAVIGATION */
+        header {
+            width: 100vw;
+            height: 10vh;
+            min-height: 70px;
+            padding: 0 3vw;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 2px solid rgba(168, 85, 247, 0.3);
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .header-center {
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .header-right {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 1vw;
+        }
+
+        /* TIMER DISPLAY IN HEADER */
+        .header-timer {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(56, 189, 248, 0.5);
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: clamp(16px, 1.4vw, 22px);
+            font-weight: 800;
+            color: #38bdf8;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+        }
+
+        .header-timer.running {
+            border-color: #f59e0b;
+            color: #fef08a;
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.5);
+        }
+
+        .header-timer.times-up {
+            border-color: #ef4444;
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.2);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .title-main-header {
+            font-size: clamp(20px, 2.2vw, 32px);
+            font-weight: 900;
+            background: linear-gradient(90deg, #38bdf8, #c084fc, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1.5px;
+        }
+
+        .title-sub-header {
+            font-size: clamp(10px, 0.8vw, 13px);
+            font-weight: 700;
+            color: #38bdf8;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .icon-btn {
+            width: clamp(40px, 3.2vw, 52px);
+            height: clamp(40px, 3.2vw, 52px);
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: clamp(18px, 1.4vw, 24px);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.08);
+        }
+
+        /* SCREEN CONTAINER */
+        .screen-container {
+            width: 100vw;
+            height: 90vh;
+            position: relative;
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            padding: 2vh 3vw;
+            box-sizing: border-box;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* BUTTON STYLING */
+        .btn {
+            padding: 1.2vh 2vw;
+            font-size: clamp(16px, 1.3vw, 22px);
+            font-weight: 800;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.15);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(5px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .btn-accent {
+            background: var(--accent-gradient);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .btn-accent:hover {
+            filter: brightness(1.15);
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* MAIN MENU PAGE */
+        #main-menu {
+            justify-content: center;
+            gap: 4vh;
+        }
+
+        .main-hero-title {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hero-title-main {
+            font-size: clamp(38px, 4.5vw, 72px);
+            font-weight: 900;
+            background: linear-gradient(90deg, #38bdf8, #c084fc, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 3px;
+            text-shadow: 0 0 30px rgba(192, 132, 252, 0.4);
+        }
+
+        .hero-title-sub {
+            font-size: clamp(14px, 1.3vw, 20px);
+            font-weight: 800;
+            color: #38bdf8;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .menu-subtitle-banner {
+            font-size: clamp(14px, 1.2vw, 20px);
+            font-weight: 700;
+            color: #cbd5e1;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 6px 20px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .menu-grid {
+            display: flex;
+            gap: 2.5vw;
+            width: 100%;
+            max-width: 1300px;
+            justify-content: center;
+        }
+
+        .activity-card {
+            flex: 1;
+            height: clamp(260px, 35vh, 380px);
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9));
+            border: 2px solid var(--border-card);
+            border-radius: 24px;
+            padding: 3vh 2vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .activity-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: #38bdf8;
+            box-shadow: 0 20px 40px rgba(56, 189, 248, 0.3);
+            background: linear-gradient(145deg, rgba(51, 65, 85, 0.9), rgba(30, 41, 59, 0.95));
+        }
+
+        .card-num {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            font-size: clamp(11px, 1vw, 16px);
+            font-weight: 800;
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.15);
+            padding: 4px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .card-icon {
+            font-size: clamp(48px, 4.5vw, 76px);
+            margin-top: 10px;
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.4));
+        }
+
+        .card-title {
+            font-size: clamp(20px, 2vw, 28px);
+            font-weight: 800;
+            color: white;
+        }
+
+        .card-desc {
+            font-size: clamp(12px, 1vw, 16px);
+            color: #94a3b8;
+        }
+
+        /* DIFFICULTY SELECTION */
+        .diff-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            gap: 5vh;
+        }
+
+        .screen-heading {
+            font-size: clamp(26px, 2.8vw, 42px);
+            color: white;
+            font-weight: 900;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .diff-grid {
+            display: flex;
+            gap: 2.5vw;
+        }
+
+        .diff-card {
+            width: clamp(240px, 22vw, 350px);
+            height: clamp(200px, 26vh, 300px);
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9));
+            border: 2px solid var(--border-card);
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+
+        .diff-card:hover {
+            transform: scale(1.06);
+            border-color: #f59e0b;
+            box-shadow: 0 15px 35px rgba(245, 158, 11, 0.3);
+        }
+
+        .diff-title {
+            font-size: clamp(24px, 2.4vw, 38px);
+            font-weight: 900;
+            color: white;
+        }
+
+        .diff-range {
+            font-size: clamp(15px, 1.3vw, 22px);
+            color: #38bdf8;
+            font-weight: 700;
+        }
+
+        /* ACTIVITY 1 LAYOUT */
+        #act1-screen {
+            justify-content: space-between;
+        }
+
+        .act1-sec1 {
+            height: 18vh;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.9));
+            border-radius: 20px;
+            border: 2px solid rgba(56, 189, 248, 0.4);
+            box-shadow: inset 0 0 20px rgba(56, 189, 248, 0.1);
+        }
+
+        .number-display {
+            font-size: clamp(48px, 5.5vw, 96px);
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: 3px;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+        }
+
+        /* HUGE NUMBER DISPLAY FOR ACTIVITY 3 */
+        .number-display-huge {
+            font-size: clamp(80px, 12vw, 160px);
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: 4px;
+            text-shadow: 0 0 25px rgba(56, 189, 248, 0.6);
+        }
+
+        /* SOLID CONTAINER FEEDBACK FOR ACTIVITY 1 */
+        .act1-sec2 {
+            height: 18vh;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 20px;
+            border: 3px dashed rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1vw;
+            padding: 10px 20px;
+            flex-wrap: wrap;
+            overflow-y: auto;
+            transition: all 0.4s ease;
+        }
+
+        .act1-sec2.solid-correct {
+            background: var(--correct-bg) !important;
+            border-style: solid;
+            border-color: #059669;
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.6);
+        }
+
+        .act1-sec2.solid-incorrect {
+            background: var(--incorrect-bg) !important;
+            border-style: solid;
+            border-color: #dc2626;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.6);
+        }
+
+        .answer-slot-card {
+            background: #ffffff;
+            color: #0f172a;
+            padding: 8px 20px;
+            border-radius: 14px;
+            font-size: clamp(18px, 1.8vw, 30px);
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        /* INDIVIDUAL WORD CARD FEEDBACK COLORS */
+        .answer-slot-card.card-correct {
+            background: #d1fae5 !important;
+            color: #065f46 !important;
+            border-color: #059669 !important;
+        }
+
+        .answer-slot-card.card-incorrect {
+            background: #fee2e2 !important;
+            color: #991b1b !important;
+            border-color: #dc2626 !important;
+        }
+
+        .remove-card-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            width: clamp(22px, 1.8vw, 28px);
+            height: clamp(22px, 1.8vw, 28px);
+            border-radius: 50%;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.2s ease;
+        }
+
+        .remove-card-btn:hover {
+            transform: scale(1.15);
+        }
+
+        .act1-sec3 {
+            height: 42vh;
+            width: 100%;
+            position: relative;
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 20px;
+            border: 2px solid var(--border-card);
+            overflow: hidden;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        /* FLYING CARDS */
+        .flying-card {
+            position: absolute;
+            background: linear-gradient(135deg, #ffffff, #f1f5f9);
+            color: #0f172a;
+            padding: 10px 22px;
+            border-radius: 16px;
+            font-size: clamp(18px, 1.8vw, 28px);
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+            border: 2px solid #38bdf8;
+            white-space: nowrap;
+            z-index: 10;
+        }
+
+        .flying-card:hover {
+            transform: scale(1.08);
+            border-color: #a855f7;
+            z-index: 20;
+        }
+
+        .flying-card.num-card {
+            font-size: clamp(22px, 2.2vw, 36px);
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            border-color: #f59e0b;
+        }
+
+        .flying-card.correct {
+            background: #10b981 !important;
+            color: white !important;
+            border-color: #059669 !important;
+        }
+
+        .flying-card.incorrect {
+            background: #ef4444 !important;
+            color: white !important;
+            border-color: #dc2626 !important;
+        }
+
+        /* ACTIVITY 2 LAYOUT */
+        #act2-screen {
+            justify-content: space-between;
+        }
+
+        .act2-sec1 {
+            height: 12vh;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2vw;
+        }
+
+        .act2-sec2 {
+            height: 6vh;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: clamp(18px, 1.8vw, 28px);
+            color: #38bdf8;
+            font-weight: 800;
+        }
+
+        .act2-sec3 {
+            height: 58vh;
+            width: 100%;
+            position: relative;
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 20px;
+            border: 2px solid var(--border-card);
+            overflow: hidden;
+        }
+
+        /* ACTIVITY 3 LAYOUT */
+        #act3-screen {
+            justify-content: space-between;
+        }
+
+        .act3-top {
+            height: 38vh;
+            width: 100%;
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.9));
+            border-radius: 24px;
+            border: 2px solid rgba(56, 189, 248, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .act3-mid {
+            height: 6vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: clamp(20px, 2vw, 30px);
+            color: #38bdf8;
+            font-weight: 800;
+        }
+
+        .act3-reveal-area {
+            height: 20vh;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            border: 2px dashed rgba(255,255,255,0.25);
+        }
+
+        .reveal-text {
+            font-size: clamp(22px, 2.5vw, 38px);
+            font-weight: 900;
+            color: #fef08a;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(254, 240, 138, 0.4);
+        }
+
+        /* BOTTOM NAV BAR */
+        .bottom-nav {
+            width: 100%;
+            height: 10vh;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 1vw;
+        }
+
+        .nav-group {
+            display: flex;
+            gap: 1.5vw;
+        }
+
+        /* SETTINGS MODAL */
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-card {
+            width: clamp(340px, 48vw, 680px);
+            background: #1e293b;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 28px;
+            padding: 35px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.8);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+            padding-bottom: 15px;
+        }
+
+        .modal-title {
+            font-size: clamp(22px, 2vw, 32px);
+            font-weight: 800;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: clamp(16px, 1.3vw, 22px);
+            font-weight: 600;
+        }
+
+        .setting-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .timer-opt-btn {
+            padding: 6px 14px;
+            font-size: clamp(13px, 1.1vw, 16px);
+            font-weight: 800;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .timer-opt-btn.active {
+            background: #06b6d4;
+            border-color: #38bdf8;
+            color: white;
+        }
+
+        .speed-slider-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .speed-slider {
+            width: 180px;
+            height: 10px;
+            border-radius: 5px;
+            accent-color: #38bdf8;
+            cursor: pointer;
+        }
+
+        .speed-val-text {
+            font-weight: 800;
+            color: #38bdf8;
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .slider {
+            width: 180px;
+            height: 10px;
+            border-radius: 5px;
+            accent-color: #38bdf8;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER NAVIGATION -->
+    <header>
+        <div class="header-left">
+            <button class="btn btn-secondary" id="btn-header-home" onclick="app.showScreen('main-menu')" style="display: none; padding: 6px 16px; font-size: 14px;">🏠 Home</button>
+        </div>
+        <div class="header-center" id="header-center-title" onclick="app.showScreen('main-menu')" style="visibility: hidden;">
+            <div class="title-main-header">MASTERING NUMBERS</div>
+            <div class="title-sub-header">Read It • Hear It • Say It</div>
+        </div>
+        <div class="header-right">
+            <div class="header-timer" id="header-timer-display">
+                <span>⏱️</span>
+                <span id="timer-count-text">10s</span>
+            </div>
+            <button class="icon-btn" id="btn-music-toggle" title="Toggle Music">🎵</button>
+            <button class="icon-btn" id="btn-settings" title="Teacher Settings">⚙️</button>
+            <button class="icon-btn" id="btn-fullscreen" title="Toggle Fullscreen">⛶</button>
+        </div>
+    </header>
+
+    <!-- MAIN VIEW CONTAINER -->
+    <div class="screen-container">
+
+        <!-- MAIN MENU -->
+        <div class="screen active" id="main-menu">
+            <div class="main-hero-title">
+                <div class="hero-title-main">MASTERING NUMBERS</div>
+                <div class="hero-title-sub">Read It • Hear It • Say It</div>
+            </div>
+            <div class="menu-subtitle-banner">Select an Activity</div>
+            <div class="menu-grid">
+                <div class="activity-card" onclick="app.startActivity(1)">
+                    <div class="card-num">ACTIVITY 1</div>
+                    <div class="card-icon">🧩</div>
+                    <div class="card-title">Build the Number</div>
+                    <div class="card-desc">Construct number words from numerals using flying cards</div>
+                </div>
+                <div class="activity-card" onclick="app.startActivity(2)">
+                    <div class="card-num">ACTIVITY 2</div>
+                    <div class="card-icon">🎧</div>
+                    <div class="card-title">Listen and Choose</div>
+                    <div class="card-desc">Hear the spoken number and find the matching numeral</div>
+                </div>
+                <div class="activity-card" onclick="app.startActivity(3)">
+                    <div class="card-num">ACTIVITY 3</div>
+                    <div class="card-icon">🗣️</div>
+                    <div class="card-title">Say the Number</div>
+                    <div class="card-desc">Teacher-led speaking practice and reading evaluation</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIFFICULTY SELECTION -->
+        <div class="screen" id="diff-screen">
+            <div class="diff-container">
+                <div class="screen-heading">SELECT DIFFICULTY LEVEL</div>
+                <div class="diff-grid">
+                    <div class="diff-card" onclick="app.selectDifficulty('easy')">
+                        <div class="diff-title">EASY</div>
+                        <div class="diff-range">10 – 99 (2 Digits)</div>
+                    </div>
+                    <div class="diff-card" onclick="app.selectDifficulty('average')">
+                        <div class="diff-title">AVERAGE</div>
+                        <div class="diff-range">100 – 999 (3 Digits)</div>
+                    </div>
+                    <div class="diff-card" onclick="app.selectDifficulty('difficult')">
+                        <div class="diff-title">DIFFICULT</div>
+                        <div class="diff-range">1,000 – 10,000</div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" onclick="app.showScreen('main-menu')">← Back to Menu</button>
+            </div>
+        </div>
+
+        <!-- ACTIVITY 1: BUILD THE NUMBER -->
+        <div class="screen" id="act1-screen">
+            <div class="act1-sec1">
+                <div class="number-display" id="act1-num-display">---</div>
+            </div>
+            <div class="act1-sec2" id="act1-answer-area">
+                <!-- Answer word tokens go here -->
+            </div>
+            <div class="act1-sec3" id="act1-arena">
+                <!-- Flying word cards -->
+            </div>
+            <div class="bottom-nav">
+                <div class="nav-group">
+                    <button class="btn btn-secondary" id="act1-btn-prev" onclick="app.prevQuestion()">← Previous</button>
+                    <button class="btn btn-secondary" onclick="app.exitActivity()">Finish</button>
+                </div>
+                <div class="nav-group">
+                    <button class="btn btn-accent" id="act1-btn-submit" onclick="app.checkAct1()">Submit (Enter)</button>
+                    <button class="btn btn-primary" id="act1-btn-next" onclick="app.nextQuestion()">Next →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACTIVITY 2: LISTEN AND CHOOSE -->
+        <div class="screen" id="act2-screen">
+            <div class="act2-sec1">
+                <button class="btn btn-accent" onclick="app.playAct2Audio()">▶ Play Audio</button>
+                <button class="btn btn-secondary" onclick="app.playAct2Audio()">🔄 Replay (Space)</button>
+            </div>
+            <div class="act2-sec2">
+                Listen carefully and select the correct number card!
+            </div>
+            <div class="act2-sec3" id="act2-arena">
+                <!-- Flying number choices -->
+            </div>
+            <div class="bottom-nav">
+                <div class="nav-group">
+                    <button class="btn btn-secondary" id="act2-btn-prev" onclick="app.prevQuestion()">← Previous</button>
+                    <button class="btn btn-secondary" onclick="app.exitActivity()">Finish</button>
+                </div>
+                <div class="nav-group">
+                    <button class="btn btn-primary" id="act2-btn-next" onclick="app.nextQuestion()">Next →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACTIVITY 3: SAY THE NUMBER -->
+        <div class="screen" id="act3-screen">
+            <div class="act3-top">
+                <div class="number-display-huge" id="act3-num-display">---</div>
+            </div>
+            <div class="act3-mid">
+                Read the number aloud to the class!
+            </div>
+            <div class="act3-reveal-area" id="act3-reveal-area">
+                <button class="btn btn-accent" id="act3-btn-reveal" onclick="app.revealAct3Answer()">Reveal Answer (Enter)</button>
+                <div class="reveal-text" id="act3-reveal-text" style="display: none;"></div>
+                <button class="btn btn-secondary" id="act3-btn-listen" onclick="app.playAct3Audio()" style="display: none;">🔊 Listen</button>
+            </div>
+            <div class="bottom-nav">
+                <div class="nav-group">
+                    <button class="btn btn-secondary" id="act3-btn-prev" onclick="app.prevQuestion()">← Previous</button>
+                    <button class="btn btn-secondary" onclick="app.exitActivity()">Finish</button>
+                </div>
+                <div class="nav-group">
+                    <button class="btn btn-accent" onclick="app.randomAct3Question()">🎲 Random</button>
+                    <button class="btn btn-primary" id="act3-btn-next" onclick="app.nextQuestion()">Next →</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- TEACHER SETTINGS MODAL -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">Teacher Settings</div>
+                <button class="icon-btn" onclick="app.closeSettings()">✕</button>
+            </div>
+            <div class="setting-row">
+                <span>Timer Preset (Key: T):</span>
+                <div class="setting-controls">
+                    <button class="timer-opt-btn" id="timer-opt-off" onclick="app.setTimerSetting(0)">Off</button>
+                    <button class="timer-opt-btn" id="timer-opt-10" onclick="app.setTimerSetting(10)">10s</button>
+                    <button class="timer-opt-btn" id="timer-opt-15" onclick="app.setTimerSetting(15)">15s</button>
+                    <button class="timer-opt-btn" id="timer-opt-20" onclick="app.setTimerSetting(20)">20s</button>
+                </div>
+            </div>
+            <div class="setting-row">
+                <span>Movement Speed:</span>
+                <div class="speed-slider-container">
+                    <input type="range" class="speed-slider" id="speed-slider" min="0.1" max="2.0" step="0.1" value="0.3" oninput="app.onSpeedSliderChange(this.value)">
+                    <span class="speed-val-text" id="speed-val-label">0.3x</span>
+                </div>
+            </div>
+            <div class="setting-row">
+                <span>Background Music:</span>
+                <div class="setting-controls">
+                    <button class="btn btn-secondary" id="btn-modal-music" style="padding: 4px 16px; font-size: 16px;" onclick="app.toggleMusic()">OFF</button>
+                </div>
+            </div>
+            <div class="setting-row">
+                <span>Music Volume:</span>
+                <div class="setting-controls">
+                    <input type="range" class="slider" id="volume-slider" min="0" max="1" step="0.05" value="0.3" oninput="app.setVolume(this.value)">
+                </div>
+            </div>
+            <div class="setting-row">
+                <span>Pronunciation:</span>
+                <span style="color: #38bdf8;">American English</span>
+            </div>
+            <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+                <button class="btn btn-primary" onclick="app.closeSettings()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BACKGROUND MUSIC AUDIO -->
+    <audio id="bg-music" src="musicbg.mp3" loop></audio>
+
+    <script>
+        /* ==========================================================================
+           NUMBER TO AMERICAN ENGLISH CONVERTOR
+           ========================================================================== */
+        const NumberToWords = {
+            ones: ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 
+                   'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 
+                   'seventeen', 'eighteen', 'nineteen'],
+            tens: ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'],
+
+            convert: function(num) {
+                if (num === 0) return 'zero';
+                if (num === 10000) return 'ten thousand';
+                return this.convertChunk(num).trim();
+            },
+
+            convertChunk: function(num) {
+                if (num === 0) return '';
+                let result = '';
+
+                if (num >= 1000) {
+                    let thousands = Math.floor(num / 1000);
+                    result += this.convertGroup(thousands) + ' thousand ';
+                    num %= 1000;
+                }
+
+                if (num > 0) {
+                    result += this.convertGroup(num);
+                }
+
+                return result.trim();
+            },
+
+            convertGroup: function(num) {
+                let str = '';
+                if (num >= 100) {
+                    let hundredDigit = Math.floor(num / 100);
+                    str += this.ones[hundredDigit] + ' hundred ';
+                    num %= 100;
+                }
+
+                if (num >= 20) {
+                    let tenDigit = Math.floor(num / 10);
+                    let oneDigit = num % 10;
+                    str += this.tens[tenDigit] + (oneDigit > 0 ? ' ' + this.ones[oneDigit] : '');
+                } else if (num > 0) {
+                    str += this.ones[num];
+                }
+
+                return str.trim();
+            },
+
+            formatCommas: function(num) {
+                return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            }
+        };
+
+        /* ==========================================================================
+           GAME ENGINE & APPLICATION LOGIC
+           ========================================================================== */
+        class MasteringNumbersApp {
+            constructor() {
+                this.currentActivity = null; 
+                this.currentDifficulty = 'easy'; 
+                this.speedMultiplier = 0.3;
+                
+                // TIMER SYSTEM (DEFAULT 10s)
+                this.timerPreset = 10;
+                this.timerCurrent = 10;
+                this.timerInterval = null;
+                this.timerRunning = false;
+
+                this.sessionHistory = { 1: [], 2: [], 3: [] };
+                this.historyIndex = { 1: -1, 2: -1, 3: -1 };
+                this.usedNumbersSession = new Set();
+
+                this.flyingObjects = [];
+                this.animFrameId = null;
+
+                this.act1SelectedWords = [];
+                this.act1TargetNumber = 0;
+                this.act1TargetWords = [];
+
+                this.bgMusic = document.getElementById('bg-music');
+                this.musicEnabled = false;
+
+                this.initEventListeners();
+                this.setTimerSetting(10);
+            }
+
+            showScreen(screenId) {
+                this.stopFlyingAnimation();
+                this.resetTimer();
+
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                const target = document.getElementById(screenId);
+                if (target) target.classList.add('active');
+
+                const homeBtn = document.getElementById('btn-header-home');
+                const headerTitle = document.getElementById('header-center-title');
+
+                if (screenId === 'main-menu') {
+                    homeBtn.style.display = 'none';
+                    headerTitle.style.visibility = 'hidden';
+                } else {
+                    homeBtn.style.display = 'inline-flex';
+                    headerTitle.style.visibility = 'visible';
+                }
+            }
+
+            startActivity(actNum) {
+                this.currentActivity = actNum;
+                this.showScreen('diff-screen');
+            }
+
+            selectDifficulty(diff) {
+                this.currentDifficulty = diff;
+                let targetScreen = 'act1-screen';
+                if (this.currentActivity === 2) targetScreen = 'act2-screen';
+                if (this.currentActivity === 3) targetScreen = 'act3-screen';
+
+                this.showScreen(targetScreen);
+
+                if (this.sessionHistory[this.currentActivity].length === 0) {
+                    this.generateNewQuestion();
+                } else {
+                    this.loadQuestionFromHistory();
+                }
+            }
+
+            exitActivity() {
+                this.showScreen('diff-screen');
+            }
+
+            /* TIMER LOGIC */
+            setTimerSetting(sec) {
+                this.timerPreset = sec;
+                document.querySelectorAll('.timer-opt-btn').forEach(btn => btn.classList.remove('active'));
+                
+                const activeBtn = document.getElementById(`timer-opt-${sec === 0 ? 'off' : sec}`);
+                if (activeBtn) activeBtn.classList.add('active');
+
+                this.resetTimer();
+            }
+
+            resetTimer() {
+                clearInterval(this.timerInterval);
+                this.timerInterval = null;
+                this.timerRunning = false;
+                this.timerCurrent = this.timerPreset;
+
+                const timerEl = document.getElementById('header-timer-display');
+                const textEl = document.getElementById('timer-count-text');
+
+                if (this.timerPreset === 0 || this.currentActivity === null) {
+                    timerEl.style.display = 'none';
+                } else {
+                    timerEl.style.display = 'inline-flex';
+                    timerEl.className = 'header-timer';
+                    textEl.innerText = `${this.timerCurrent}s`;
+                }
+            }
+
+            toggleTimer() {
+                if (this.timerPreset === 0) return;
+
+                const timerEl = document.getElementById('header-timer-display');
+                const textEl = document.getElementById('timer-count-text');
+
+                if (this.timerRunning) {
+                    // Pause
+                    clearInterval(this.timerInterval);
+                    this.timerRunning = false;
+                    timerEl.className = 'header-timer';
+                } else {
+                    // Start
+                    if (this.timerCurrent <= 0) this.timerCurrent = this.timerPreset;
+                    this.timerRunning = true;
+                    timerEl.className = 'header-timer running';
+
+                    this.timerInterval = setInterval(() => {
+                        this.timerCurrent--;
+                        textEl.innerText = `${this.timerCurrent}s`;
+
+                        if (this.timerCurrent <= 0) {
+                            clearInterval(this.timerInterval);
+                            this.timerRunning = false;
+                            timerEl.className = 'header-timer times-up';
+                            textEl.innerText = "Time's Up!";
+                            this.handleTimeUp();
+                        }
+                    }, 1000);
+                }
+            }
+
+            /* AUTOMATIC TIME'S UP CHECK */
+            handleTimeUp() {
+                if (this.currentActivity === 1) {
+                    this.checkAct1();
+                } else if (this.currentActivity === 2) {
+                    const q = this.sessionHistory[2][this.historyIndex[2]];
+                    if (q) {
+                        this.flyingObjects.forEach(obj => {
+                            if (obj.item.value === q.number) {
+                                obj.element.classList.add('correct');
+                            } else {
+                                obj.element.classList.add('incorrect');
+                            }
+                        });
+                    }
+                } else if (this.currentActivity === 3) {
+                    this.revealAct3Answer();
+                }
+            }
+
+            /* STRICT DIFFICULTY NUMBER RANGES */
+            getRandomNumberForDifficulty(diff) {
+                let min = 10, max = 99; // Easy: Strictly 2 Digits (10 - 99)
+                if (diff === 'average') { min = 100; max = 999; } // Average: Strictly 3 Digits (100 - 999)
+                if (diff === 'difficult') { min = 1000; max = 10000; } // Difficult: Strictly 1,000 - 10,000
+
+                let num;
+                let attempts = 0;
+                do {
+                    num = Math.floor(Math.random() * (max - min + 1)) + min;
+                    attempts++;
+                } while (this.usedNumbersSession.has(num) && attempts < 1000);
+
+                this.usedNumbersSession.add(num);
+                return num;
+            }
+
+            generateNewQuestion() {
+                this.resetTimer();
+                const act = this.currentActivity;
+                let diff = this.currentDifficulty;
+
+                const number = this.getRandomNumberForDifficulty(diff);
+                const words = NumberToWords.convert(number).split(' ');
+
+                const questionData = {
+                    number: number,
+                    words: words,
+                    formatted: NumberToWords.formatCommas(number),
+                    difficulty: diff
+                };
+
+                this.sessionHistory[act].push(questionData);
+                this.historyIndex[act] = this.sessionHistory[act].length - 1;
+
+                this.renderCurrentQuestion();
+            }
+
+            prevQuestion() {
+                const act = this.currentActivity;
+                if (this.historyIndex[act] > 0) {
+                    this.historyIndex[act]--;
+                    this.resetTimer();
+                    this.renderCurrentQuestion();
+                }
+            }
+
+            nextQuestion() {
+                const act = this.currentActivity;
+                if (this.historyIndex[act] < this.sessionHistory[act].length - 1) {
+                    this.historyIndex[act]++;
+                    this.resetTimer();
+                    this.renderCurrentQuestion();
+                } else {
+                    this.generateNewQuestion();
+                }
+            }
+
+            loadQuestionFromHistory() {
+                this.resetTimer();
+                this.renderCurrentQuestion();
+            }
+
+            renderCurrentQuestion() {
+                const act = this.currentActivity;
+                const q = this.sessionHistory[act][this.historyIndex[act]];
+                
+                const prevBtn = document.getElementById(`act${act}-btn-prev`);
+                if (prevBtn) prevBtn.disabled = (this.historyIndex[act] <= 0);
+
+                if (act === 1) this.setupActivity1(q);
+                if (act === 2) this.setupActivity2(q);
+                if (act === 3) this.setupActivity3(q);
+            }
+
+            /* ACTIVITY 1 LOGIC */
+            setupActivity1(q) {
+                this.act1TargetNumber = q.number;
+                this.act1TargetWords = [...q.words];
+                this.act1SelectedWords = [];
+
+                document.getElementById('act1-num-display').innerText = q.formatted;
+                
+                const answerArea = document.getElementById('act1-answer-area');
+                answerArea.className = 'act1-sec2';
+                answerArea.innerHTML = '';
+
+                let pool = [...q.words];
+                const distractors = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine',
+                                     'ten', 'eleven', 'twelve', 'thirteen', 'twenty', 'thirty', 'fifty', 
+                                     'ninety', 'hundred', 'thousand'];
+                
+                pool.push('one', 'hundred');
+
+                while (pool.length < 10) {
+                    let randWord = distractors[Math.floor(Math.random() * distractors.length)];
+                    pool.push(randWord);
+                }
+
+                pool.sort(() => Math.random() - 0.5);
+
+                const arena = document.getElementById('act1-arena');
+                arena.innerHTML = '';
+                
+                const items = pool.map((word, idx) => ({
+                    id: 'w_' + idx + '_' + Math.random().toString(36).substr(2, 4),
+                    text: word,
+                    type: 'word'
+                }));
+
+                this.initFlyingArena(arena, items, (item, el) => {
+                    this.selectAct1Word(item, el);
+                });
+            }
+
+            selectAct1Word(item, cardEl) {
+                cardEl.style.display = 'none';
+                this.act1SelectedWords.push({ item: item, element: cardEl });
+                this.renderAct1AnswerArea();
+            }
+
+            removeAct1Word(index) {
+                const removed = this.act1SelectedWords.splice(index, 1)[0];
+                if (removed && removed.element) {
+                    removed.element.style.display = 'flex';
+                }
+                this.renderAct1AnswerArea();
+            }
+
+            renderAct1AnswerArea() {
+                const answerArea = document.getElementById('act1-answer-area');
+                answerArea.className = 'act1-sec2';
+                answerArea.innerHTML = '';
+
+                this.act1SelectedWords.forEach((obj, idx) => {
+                    const slot = document.createElement('div');
+                    slot.className = 'answer-slot-card';
+                    slot.innerHTML = `
+                        <span>${obj.item.text}</span>
+                        <button class="remove-card-btn" onclick="app.removeAct1Word(${idx})">✕</button>
+                    `;
+                    answerArea.appendChild(slot);
+                });
+            }
+
+            checkAct1() {
+                const answerArea = document.getElementById('act1-answer-area');
+                const selectedText = this.act1SelectedWords.map(o => o.item.text);
+                const isCorrect = JSON.stringify(selectedText) === JSON.stringify(this.act1TargetWords);
+
+                const slotElements = answerArea.querySelectorAll('.answer-slot-card');
+
+                if (isCorrect) {
+                    answerArea.className = 'act1-sec2 solid-correct';
+                } else {
+                    answerArea.className = 'act1-sec2 solid-incorrect';
+                }
+
+                slotElements.forEach((el, idx) => {
+                    if (this.act1TargetWords[idx] && selectedText[idx] === this.act1TargetWords[idx]) {
+                        el.classList.add('card-correct');
+                        el.classList.remove('card-incorrect');
+                    } else {
+                        el.classList.add('card-incorrect');
+                        el.classList.remove('card-correct');
+                    }
+                });
+            }
+
+            /* ACTIVITY 2 LOGIC */
+            setupActivity2(q) {
+                const arena = document.getElementById('act2-arena');
+                arena.innerHTML = '';
+
+                let choices = new Set();
+                choices.add(q.number);
+
+                const numStr = q.number.toString();
+                let rev = parseInt(numStr.split('').reverse().join(''));
+                if (!isNaN(rev)) choices.add(rev);
+
+                choices.add(q.number + 10);
+                choices.add(q.number - 1);
+
+                let min = 10, max = 99;
+                if (q.difficulty === 'average') { min = 100; max = 999; }
+                if (q.difficulty === 'difficult') { min = 1000; max = 10000; }
+
+                while (choices.size < 7) {
+                    let r = Math.floor(Math.random() * (max - min + 1)) + min;
+                    choices.add(r);
+                }
+
+                let choiceArray = Array.from(choices).sort(() => Math.random() - 0.5);
+
+                const items = choiceArray.map((num, idx) => ({
+                    id: 'n_' + idx,
+                    text: NumberToWords.formatCommas(num),
+                    value: num,
+                    type: 'number'
+                }));
+
+                this.initFlyingArena(arena, items, (item, el) => {
+                    this.checkAct2Choice(item, el, q.number);
+                });
+
+                setTimeout(() => this.playAct2Audio(), 300);
+            }
+
+            playAct2Audio() {
+                const q = this.sessionHistory[2][this.historyIndex[2]];
+                if (q) {
+                    this.speakText(NumberToWords.convert(q.number));
+                }
+            }
+
+            checkAct2Choice(item, el, targetNum) {
+                if (item.value === targetNum) {
+                    el.classList.add('correct');
+                } else {
+                    el.classList.add('incorrect');
+                    this.flyingObjects.forEach(obj => {
+                        if (obj.item.value === targetNum) {
+                            obj.element.classList.add('correct');
+                        }
+                    });
+                }
+            }
+
+            /* ACTIVITY 3 LOGIC */
+            setupActivity3(q) {
+                document.getElementById('act3-num-display').innerText = q.formatted;
+                document.getElementById('act3-reveal-text').innerText = NumberToWords.convert(q.number);
+                
+                document.getElementById('act3-reveal-text').style.display = 'none';
+                document.getElementById('act3-btn-listen').style.display = 'none';
+                document.getElementById('act3-btn-reveal').style.display = 'inline-flex';
+            }
+
+            revealAct3Answer() {
+                document.getElementById('act3-reveal-text').style.display = 'block';
+                document.getElementById('act3-btn-listen').style.display = 'inline-flex';
+                document.getElementById('act3-btn-reveal').style.display = 'none';
+            }
+
+            playAct3Audio() {
+                const q = this.sessionHistory[3][this.historyIndex[3]];
+                if (q) {
+                    this.speakText(NumberToWords.convert(q.number));
+                }
+            }
+
+            randomAct3Question() {
+                this.generateNewQuestion();
+            }
+
+            /* FLYING ARENA ENGINE WITH COLLISION DETECTION */
+            initFlyingArena(container, items, onClick) {
+                this.stopFlyingAnimation();
+                this.flyingObjects = [];
+
+                const bounds = container.getBoundingClientRect();
+                const containerWidth = bounds.width;
+                const containerHeight = bounds.height;
+
+                items.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = `flying-card ${item.type === 'number' ? 'num-card' : ''}`;
+                    card.innerText = item.text;
+                    container.appendChild(card);
+
+                    const w = card.offsetWidth || 130;
+                    const h = card.offsetHeight || 50;
+
+                    let x, y, overlap;
+                    let attempts = 0;
+
+                    do {
+                        overlap = false;
+                        x = Math.random() * Math.max(10, containerWidth - w - 20) + 10;
+                        y = Math.random() * Math.max(10, containerHeight - h - 20) + 10;
+
+                        for (let other of this.flyingObjects) {
+                            if (x < other.x + other.w && x + w > other.x &&
+                                y < other.y + other.h && y + h > other.y) {
+                                overlap = true;
+                                break;
+                            }
+                        }
+                        attempts++;
+                    } while (overlap && attempts < 200);
+
+                    const angle = Math.random() * Math.PI * 2;
+                    const baseSpeed = 1.2 + Math.random() * 0.8;
+                    const vx = Math.cos(angle) * baseSpeed;
+                    const vy = Math.sin(angle) * baseSpeed;
+
+                    card.style.transform = `translate(${x}px, ${y}px)`;
+
+                    const obj = {
+                        item: item,
+                        element: card,
+                        x: x,
+                        y: y,
+                        vx: vx,
+                        vy: vy,
+                        w: w,
+                        h: h
+                    };
+
+                    card.addEventListener('click', () => onClick(item, card));
+                    this.flyingObjects.push(obj);
+                });
+
+                this.startFlyingAnimation(container);
+            }
+
+            startFlyingAnimation(container) {
+                const animate = () => {
+                    const bounds = container.getBoundingClientRect();
+                    const cWidth = bounds.width;
+                    const cHeight = bounds.height;
+                    const mult = this.speedMultiplier;
+
+                    for (let i = 0; i < this.flyingObjects.length; i++) {
+                        let obj = this.flyingObjects[i];
+                        if (obj.element.style.display === 'none') continue;
+
+                        obj.x += obj.vx * mult;
+                        obj.y += obj.vy * mult;
+
+                        if (obj.x <= 5) {
+                            obj.x = 5;
+                            obj.vx = Math.abs(obj.vx);
+                        } else if (obj.x + obj.w >= cWidth - 5) {
+                            obj.x = Math.max(5, cWidth - obj.w - 5);
+                            obj.vx = -Math.abs(obj.vx);
+                        }
+
+                        if (obj.y <= 5) {
+                            obj.y = 5;
+                            obj.vy = Math.abs(obj.vy);
+                        } else if (obj.y + obj.h >= cHeight - 5) {
+                            obj.y = Math.max(5, cHeight - obj.h - 5);
+                            obj.vy = -Math.abs(obj.vy);
+                        }
+                    }
+
+                    for (let i = 0; i < this.flyingObjects.length; i++) {
+                        let a = this.flyingObjects[i];
+                        if (a.element.style.display === 'none') continue;
+
+                        for (let j = i + 1; j < this.flyingObjects.length; j++) {
+                            let b = this.flyingObjects[j];
+                            if (b.element.style.display === 'none') continue;
+
+                            if (a.x < b.x + b.w && a.x + a.w > b.x &&
+                                a.y < b.y + b.h && a.y + a.h > b.y) {
+                                
+                                let tempVx = a.vx;
+                                let tempVy = a.vy;
+                                a.vx = b.vx;
+                                a.vy = b.vy;
+                                b.vx = tempVx;
+                                b.vy = tempVy;
+
+                                a.x += a.vx * mult * 2;
+                                a.y += a.vy * mult * 2;
+                            }
+                        }
+                    }
+
+                    for (let i = 0; i < this.flyingObjects.length; i++) {
+                        let obj = this.flyingObjects[i];
+                        if (obj.element.style.display !== 'none') {
+                            obj.element.style.transform = `translate(${obj.x}px, ${obj.y}px)`;
+                        }
+                    }
+
+                    this.animFrameId = requestAnimationFrame(animate);
+                };
+
+                this.animFrameId = requestAnimationFrame(animate);
+            }
+
+            stopFlyingAnimation() {
+                if (this.animFrameId) {
+                    cancelAnimationFrame(this.animFrameId);
+                    this.animFrameId = null;
+                }
+            }
+
+            /* SPEECH SYNTHESIS */
+            speakText(text) {
+                if (!('speechSynthesis' in window)) return;
+                window.speechSynthesis.cancel();
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.85;
+                utterance.pitch = 1.0;
+
+                const voices = window.speechSynthesis.getVoices();
+                const usVoice = voices.find(v => v.lang === 'en-US' || v.lang === 'en_US');
+                if (usVoice) utterance.voice = usVoice;
+                utterance.lang = 'en-US';
+
+                window.speechSynthesis.speak(utterance);
+            }
+
+            /* SETTINGS & AUDIO */
+            openSettings() {
+                document.getElementById('settings-modal').classList.add('active');
+            }
+
+            closeSettings() {
+                document.getElementById('settings-modal').classList.remove('active');
+            }
+
+            onSpeedSliderChange(val) {
+                this.speedMultiplier = parseFloat(val);
+                document.getElementById('speed-val-label').innerText = parseFloat(val).toFixed(1) + 'x';
+            }
+
+            toggleMusic() {
+                this.musicEnabled = !this.musicEnabled;
+                const btnTop = document.getElementById('btn-music-toggle');
+                const btnModal = document.getElementById('btn-modal-music');
+
+                if (this.musicEnabled) {
+                    this.bgMusic.play().catch(() => {});
+                    btnTop.innerText = '🎵';
+                    btnModal.innerText = 'ON';
+                    btnModal.className = 'btn btn-primary';
+                } else {
+                    this.bgMusic.pause();
+                    btnTop.innerText = '🔇';
+                    btnModal.innerText = 'OFF';
+                    btnModal.className = 'btn btn-secondary';
+                }
+            }
+
+            setVolume(val) {
+                this.bgMusic.volume = val;
+            }
+
+            toggleFullscreen() {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                } else {
+                    if (document.exitFullscreen) document.exitFullscreen();
+                }
+            }
+
+            initEventListeners() {
+                document.getElementById('btn-settings').addEventListener('click', () => this.openSettings());
+                document.getElementById('btn-fullscreen').addEventListener('click', () => this.toggleFullscreen());
+                document.getElementById('btn-music-toggle').addEventListener('click', () => this.toggleMusic());
+
+                window.addEventListener('keydown', (e) => {
+                    const modalOpen = document.getElementById('settings-modal').classList.contains('active');
+
+                    if (e.key === 'Escape' && modalOpen) this.closeSettings();
+                    if (modalOpen) return;
+
+                    if (e.key === 't' || e.key === 'T') this.toggleTimer();
+                    
+                    if (e.key === 'Enter') {
+                        if (this.currentActivity === 1) this.checkAct1();
+                        if (this.currentActivity === 3) this.revealAct3Answer();
+                    }
+
+                    if (e.key === 'ArrowLeft') this.prevQuestion();
+                    if (e.key === 'ArrowRight') this.nextQuestion();
+                    if (e.code === 'Space' && this.currentActivity === 2) {
+                        e.preventDefault();
+                        this.playAct2Audio();
+                    }
+                    if (e.key === 'f' || e.key === 'F') this.toggleFullscreen();
+                });
+
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+                }
+            }
+        }
+
+        const app = new MasteringNumbersApp();
+    </script>
+</body>
+</html>
